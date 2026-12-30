@@ -22,7 +22,7 @@ Starting purely from the naive 27-multiplication $3 \times 3$ tensor (zero hardc
 | **Minimum Additions at Rank 23** | **`55`** (`arXiv:2607.28676`, July 2026: `13 U + 14 V + 28 W`) | **`55`** (**`14 U + 13 V + 28 W`**, **0 unary negations**, pure ternary `{-1, 0, +1}`) | **`729/729`** Brent equations + **`500/500`** noncommutative $M_3(M_2(\mathbb{Z}))$ literal SLP execution (`champion_55_zero_neg.json`) |
 | **Minimum Support (`nnz`) at Rank 23** | `139` (Smirnov 2013–Sept 2026) / `138` (KnotTheory, Sept 30 2026) | **`139`** (`84` naive adds, pure ternary `{-1, 0, +1}`, hit in **`2.2 s`**) | **`729/729`** Brent equations + **`300/300`** noncommutative $M_3(M_2(\mathbb{Z}))$ (`best_support_139.json`) |
 | **Strassen `⟨2, 2, 2; 7⟩` (Blind ALS & Flip-Graph)** | Rank `7`, `15` adds (Winograd optimal) | **Rank `7`, `15` CSE adds** (`0.89 ms`) | **`64/64`** Brent + `1,000/1,000` random matmuls |
-| **Open Rank-22 / 54-Addition Probes** | **OPEN** (unsolved as of Dec 2026) | `10M` $\mathbb{F}_2$ flips + `1M` $\mathbb{Z}$ flips (Rank 22 not found); 5-round BP beam + 90s multi-basin hunt around `55` (found second distinct `55`, `54` not found) | Honest negative probes confirming the live 2026 frontier wall |
+| **Open Rank-22 / 54-Addition Probes** | **OPEN** (unsolved as of Dec 2026) | **Fixed-tensor exact optimality proved** on our `55`-add scheme (`LB = 52`, exhaustive 0-slack/1-slack proof: `Exact Optimal = 55`); **`266,145,792`** $\mathbb{F}_2$ flips & **`28,079`** unique `LB ≤ 54` exact $\mathbb{Z}$ lifts audited (`0` schemes `≤ 54`, empirical `LB` floor = `52`); `11M` flips for Rank 22 (`0` found) | Honest negative probes & exact fixed-tensor optimality certificate ([`exact_54_hunter.cpp`](exact_54_hunter.cpp)) |
 
 ---
 

@@ -5,3 +5,4 @@
 /bp_multibasin_hunter
 *.o
 __pycache__/
+/exact_54_hunter
