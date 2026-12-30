@@ -1,3 +1,7 @@
 /matmul_hunter
+/frontier_assault
+/world_record_hunter
+/cse_and_138_hunter
+/bp_multibasin_hunter
 *.o
 __pycache__/
