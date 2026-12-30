@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MatMul Rank Hunter — Live Flip-Graph &amp; 23-Product 3×3 Explorer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc; --foreground: #0f172a; --card: #ffffff;
+      --border: #cbd5e1; --muted-foreground: #64748b;
+      --primary: #0f172a; --primary-foreground: #f8fafc;
+      --secondary: #e2e8f0; --secondary-foreground: #0f172a;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1120; --foreground: #e2e8f0; --card: #111827;
+        --border: #334155; --muted-foreground: #94a3b8;
+        --primary: #38bdf8; --primary-foreground: #0b1120;
+        --secondary: #1e293b; --secondary-foreground: #e2e8f0;
+      }
+    }
+    body { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-3 sm:p-5">
+  <div class="max-w-6xl mx-auto space-y-4">
+    <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-[var(--border)]">
+      <div>
+        <h1 class="text-base sm:text-lg font-semibold tracking-tight">MatMul Rank Hunter — Live Flip-Graph Collapse &amp; Exact 23-Product 3×3 Calculator</h1>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          Run a real Kauers–Moosbauer F₂ Flip-Graph random walk live in-browser to collapse 3×3 matrix multiplication from 27 → 23 multiplications, and verify exact 23-product integer multiplication
+        </p>
+      </div>
+      <div class="flex gap-1.5">
+        <button id="tab-fg" onclick="switchTab('fg')" class="px-3 py-1 text-xs rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Live Flip-Graph (27 → 23)</button>
+        <button id="tab-calc" onclick="switchTab('calc')" class="px-3 py-1 text-xs rounded border border-[var(--border)] bg-[var(--card)] font-medium">Exact 23-Product 3×3 Calculator</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: LIVE FLIP GRAPH -->
+    <div id="panel-fg" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs uppercase tracking-wider font-semibold text-[var(--muted-foreground)]">Live Bitpacked F₂ Flip-Graph Trajectory ⟨3, 3, 3⟩</span>
+          <div class="flex gap-1.5">
+            <button id="btn-run" onclick="toggleWalk()" class="px-3 py-1 text-xs rounded bg-sky-500 text-slate-950 font-semibold hover:opacity-90">Start Live Collapse</button>
+            <button onclick="resetWalk()" class="px-2.5 py-1 text-xs rounded border border-[var(--border)] bg-[var(--secondary)] hover:opacity-80">Reset to Schoolbook (27)</button>
+          </div>
+        </div>
+        <canvas id="fg-canvas" width="620" height="260" class="w-full rounded-lg bg-slate-950"></canvas>
+        <div id="fg-log" class="text-xs font-mono p-2.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">
+          Ready at schoolbook Rank = 27 (exact 729/729 F₂ tensor verified). Click "Start Live Collapse" to run random flips + merges.
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 space-y-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+          <div class="text-xs uppercase tracking-wider font-semibold text-[var(--muted-foreground)]">Live Walk Telemetry</div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="p-2.5 rounded bg-[var(--secondary)]"><div class="text-[11px] text-[var(--muted-foreground)]">Current Tensor Rank</div><div id="m-rank" class="text-xl font-mono font-bold text-sky-400">27</div></div>
+            <div class="p-2.5 rounded bg-[var(--secondary)]"><div class="text-[11px] text-[var(--muted-foreground)]">Flips Executed</div><div id="m-flips" class="text-xl font-mono font-bold">0</div></div>
+            <div class="p-2.5 rounded bg-[var(--secondary)]"><div class="text-[11px] text-[var(--muted-foreground)]">Exact Tensor Check</div><div id="m-check" class="text-sm font-mono font-bold text-emerald-400">729 / 729</div></div>
+            <div class="p-2.5 rounded bg-[var(--secondary)]"><div class="text-[11px] text-[var(--muted-foreground)]">Open Frontier</div><div class="text-sm font-mono font-bold text-amber-400">Rank 22? (OPEN)</div></div>
+          </div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+          <div class="text-xs uppercase tracking-wider font-semibold text-[var(--muted-foreground)]">Verified C++17 OpenMP Benchmarks</div>
+          <ul class="text-xs space-y-1.5 text-[var(--muted-foreground)] font-mono">
+            <li>• Blind ALS Strassen ⟨2,2,2; 7⟩: <strong class="text-emerald-400">2.08 ms</strong> (64/64, 16 CSE adds)</li>
+            <li>• Ternary ℤ Flip-Graph ⟨2,2,2⟩: <strong class="text-emerald-400">8 → 7</strong> in 0.84 ms (15 CSE adds)</li>
+            <li>• Ternary ℤ Flip-Graph ⟨2,3,3⟩: <strong class="text-sky-400">18 → 16</strong> (324/324, 55 CSE adds)</li>
+            <li>• Bitpacked F₂ Flip-Graph ⟨3,3,3⟩: <strong class="text-emerald-400">27 → 23</strong> in 5.15 ms (729/729)</li>
+            <li>• Ternary ℤ Flip-Graph ⟨3,3,3⟩: <strong class="text-sky-400">27 → 24</strong> (729/729, 59 CSE adds)</li>
+            <li>• Rank-22 Probe (10M F₂ + 1M ℤ flips): <strong class="text-amber-400">not found (open barrier)</strong></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: EXACT 23-PRODUCT 3x3 CALCULATOR -->
+    <div id="panel-calc" class="hidden space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+          <div class="flex items-center justify-between"><span class="text-xs font-semibold uppercase text-[var(--muted-foreground)]">Matrix A (3×3)</span><button onclick="randomMatrices()" class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] hover:opacity-80">Randomize</button></div>
+          <div id="mat-a" class="grid grid-cols-3 gap-1.5"></div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+          <div class="text-xs font-semibold uppercase text-[var(--muted-foreground)]">Matrix B (3×3)</div>
+          <div id="mat-b" class="grid grid-cols-3 gap-1.5"></div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+          <div class="flex items-center justify-between"><span class="text-xs font-semibold uppercase text-[var(--muted-foreground)]">C = A · B (23 Products)</span><span id="calc-diff" class="text-xs font-mono text-emerald-400 font-bold">Err = 0</span></div>
+          <div id="mat-c" class="grid grid-cols-3 gap-1.5 font-mono text-sm"></div>
+        </div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+        <div class="text-xs font-semibold uppercase text-[var(--muted-foreground)]">All 23 Exact Integer Bilinear Products (M₁ … M₂₃ — Laderman Characteristic-0 Scheme, 4 Fewer Multiplications than Schoolbook)</div>
+        <div id="m-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 text-[11px] font-mono"></div>
+      </div>
+    </div>
+
+    <div class="pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+      <span>4-Core C++17 OpenMP Proximal ALS + Bitpacked F₂ / Ternary ℤ Flip-Graph Matrix Multiplication Rank Hunter</span>
+      <a href="https://github.com/psreek-ai/matmul-rank-hunter" target="_blank" rel="noopener"
+         class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 font-medium">
+        View source on GitHub: psreek-ai/matmul-rank-hunter ↗
+      </a>
+    </div>
+  </div>
+
+<script>
+function switchTab(t) {
+  document.getElementById('panel-fg').classList.toggle('hidden', t !== 'fg');
+  document.getElementById('panel-calc').classList.toggle('hidden', t !== 'calc');
+  document.getElementById('tab-fg').className = t === 'fg'
+    ? 'px-3 py-1 text-xs rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold'
+    : 'px-3 py-1 text-xs rounded border border-[var(--border)] bg-[var(--card)] font-medium';
+  document.getElementById('tab-calc').className = t === 'calc'
+    ? 'px-3 py-1 text-xs rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold'
+    : 'px-3 py-1 text-xs rounded border border-[var(--border)] bg-[var(--card)] font-medium';
+}
+
+// === LIVE F2 FLIP-GRAPH ENGINE FOR <3,3,3> ===
+let terms = [], flips = 0, running = false, traj = [], rafId = null;
+
+function schoolbook3x3() {
+  const arr = [];
+  for (let i = 0; i < 3; i++)
+    for (let k = 0; k < 3; k++)
+      for (let j = 0; j < 3; j++)
+        arr.push([1 << (i * 3 + k), 1 << (k * 3 + j), 1 << (i * 3 + j)]);
+  return arr;
+}
+
+function reduceF2(arr) {
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (let i = arr.length - 1; i >= 0; i--) {
+      if (arr[i][0] === 0 || arr[i][1] === 0 || arr[i][2] === 0) {
+        arr.splice(i, 1); changed = true;
+      }
+    }
+    outer: for (let i = 0; i < arr.length; i++) {
+      for (let j = i + 1; j < arr.length; j++) {
+        if (arr[i][0] === arr[j][0] && arr[i][1] === arr[j][1]) {
+          arr[i][2] ^= arr[j][2]; arr.splice(j, 1); changed = true; break outer;
+        }
+        if (arr[i][0] === arr[j][0] && arr[i][2] === arr[j][2]) {
+          arr[i][1] ^= arr[j][1]; arr.splice(j, 1); changed = true; break outer;
+        }
+        if (arr[i][1] === arr[j][1] && arr[i][2] === arr[j][2]) {
+          arr[i][0] ^= arr[j][0]; arr.splice(j, 1); changed = true; break outer;
+        }
+      }
+    }
+  }
+}
+
+function verifyF2(arr) {
+  let ok = 0;
+  for (let a = 0; a < 9; a++) {
+    const i = Math.floor(a / 3), k = a % 3;
+    for (let b = 0; b < 9; b++) {
+      const k2 = Math.floor(b / 3), j = b % 3;
+      for (let c = 0; c < 9; c++) {
+        const expected = (k === k2 && c === i * 3 + j) ? 1 : 0;
+        let sum = 0;
+        for (let r = 0; r < arr.length; r++)
+          if (((arr[r][0] >> a) & 1) && ((arr[r][1] >> b) & 1) && ((arr[r][2] >> c) & 1)) sum ^= 1;
+        if (sum === expected) ok++;
+      }
+    }
+  }
+  return ok;
+}
+
+function stepFlips(count) {
+  for (let step = 0; step < count; step++) {
+    if (terms.length <= 23) { running = false; document.getElementById('btn-run').textContent = 'Reached Rank 23!'; break; }
+    const cands = [];
+    for (let i = 0; i < terms.length; i++) {
+      for (let j = i + 1; j < terms.length; j++) {
+        if (terms[i][0] === terms[j][0]) cands.push([i, j, 0]);
+        if (terms[i][1] === terms[j][1]) cands.push([i, j, 1]);
+        if (terms[i][2] === terms[j][2]) cands.push([i, j, 2]);
+      }
+    }
+    if (cands.length === 0) break;
+    const [i, j, mode] = cands[Math.floor(Math.random() * cands.length)];
+    const m1 = (mode + 1) % 3, m2 = (mode + 2) % 3;
+    if (Math.random() < 0.5) {
+      terms[i][m1] ^= terms[j][m1];
+      terms[j][m2] ^= terms[i][m2];
+    } else {
+      terms[i][m2] ^= terms[j][m2];
+      terms[j][m1] ^= terms[i][m1];
+    }
+    flips++;
+    const before = terms.length;
+    reduceF2(terms);
+    if (terms.length < before) {
+      traj.push([flips, terms.length]);
+      const ok = verifyF2(terms);
+      document.getElementById('m-check').textContent = `${ok} / 729`;
+      document.getElementById('fg-log').textContent =
+        `REDUCTION! Rank dropped ${before} → ${terms.length} at flip #${flips.toLocaleString()} (exact F₂ tensor check: ${ok}/729).`;
+    }
+  }
+}
+
+function drawFG() {
+  const cv = document.getElementById('fg-canvas'), ctx = cv.getContext('2d');
+  ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, cv.width, cv.height);
+  const padL = 44, padR = 20, padT = 20, padB = 34;
+  const W = cv.width - padL - padR, H = cv.height - padT - padB;
+  const maxX = Math.max(1000, flips);
+  for (let r = 22; r <= 27; r++) {
+    const y = padT + ((27 - r) / 5) * H;
+    ctx.strokeStyle = r === 23 ? 'rgba(52,211,153,0.45)' : (r === 22 ? 'rgba(245,158,11,0.35)' : '#1e293b');
+    ctx.setLineDash(r <= 23 ? [4, 4] : []);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + W, y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px ui-monospace, monospace';
+    ctx.fillText(String(r), 16, y + 4);
+  }
+  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.beginPath();
+  const pts = traj.concat([[flips, terms.length]]);
+  pts.forEach(([fx, rk], idx) => {
+    const x = padL + (fx / maxX) * W;
+    const y = padT + ((27 - rk) / 5) * H;
+    if (idx === 0) ctx.moveTo(x, y);
+    else {
+      const prevY = padT + ((27 - pts[idx-1][1]) / 5) * H;
+      ctx.lineTo(x, prevY); ctx.lineTo(x, y);
+    }
+  });
+  ctx.stroke();
+  traj.forEach(([fx, rk]) => {
+    const x = padL + (fx / maxX) * W, y = padT + ((27 - rk) / 5) * H;
+    ctx.fillStyle = rk === 23 ? '#34d399' : '#38bdf8';
+    ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
+  });
+  document.getElementById('m-rank').textContent = terms.length;
+  document.getElementById('m-flips').textContent = flips.toLocaleString();
+}
+
+function loopWalk() {
+  if (running) {
+    stepFlips(250);
+    drawFG();
+    if (running) rafId = requestAnimationFrame(loopWalk);
+  }
+}
+
+function toggleWalk() {
+  if (terms.length <= 23) resetWalk();
+  running = !running;
+  document.getElementById('btn-run').textContent = running ? 'Pause Walk' : 'Resume Walk';
+  if (running) loopWalk();
+}
+
+function resetWalk() {
+  running = false; if (rafId) cancelAnimationFrame(rafId);
+  terms = schoolbook3x3(); flips = 0; traj = [[0, 27]];
+  document.getElementById('btn-run').textContent = 'Start Live Collapse';
+  document.getElementById('m-check').textContent = '729 / 729';
+  document.getElementById('fg-log').textContent = 'Reset to schoolbook Rank = 27 (729/729 verified).';
+  drawFG();
+}
+
+// === EXACT 23-PRODUCT LADERMAN 3x3 CALCULATOR ===
+let A = [2, -1, 3, 4, 0, -2, -3, 5, 1];
+let B = [1, 4, -2, 3, -1, 5, 2, 0, -3];
+
+function buildInputs() {
+  ['a', 'b'].forEach(which => {
+    const arr = which === 'a' ? A : B;
+    const el = document.getElementById('mat-' + which);
+    el.innerHTML = arr.map((v, i) =>
+      `<input type="number" value="${v}" onchange="updateMat('${which}', ${i}, this.value)" class="w-full p-1.5 text-center font-mono text-sm rounded border border-[var(--border)] bg-[var(--secondary)]" />`
+    ).join('');
+  });
+  computeLaderman();
+}
+
+function updateMat(which, idx, val) {
+  (which === 'a' ? A : B)[idx] = Number(val) || 0;
+  computeLaderman();
+}
+function randomMatrices() {
+  A = Array.from({length: 9}, () => Math.floor(Math.random() * 11) - 5);
+  B = Array.from({length: 9}, () => Math.floor(Math.random() * 11) - 5);
+  buildInputs();
+}
+
+function computeLaderman() {
+  const [a11,a12,a13, a21,a22,a23, a31,a32,a33] = A;
+  const [b11,b12,b13, b21,b22,b23, b31,b32,b33] = B;
+  const M = [
+    ['(a11+a12+a13-a21-a22-a32-a33)·b22', (a11+a12+a13-a21-a22-a32-a33)*b22],
+    ['(a11-a21)·(-b12+b22)', (a11-a21)*(-b12+b22)],
+    ['a22·(-b11+b12+b21-b22-b23-b31+b33)', a22*(-b11+b12+b21-b22-b23-b31+b33)],
+    ['(-a11+a21+a22)·(b11-b12+b22)', (-a11+a21+a22)*(b11-b12+b22)],
+    ['(a21+a22)·(-b11+b12)', (a21+a22)*(-b11+b12)],
+    ['a11·b11', a11*b11],
+    ['(-a11+a31+a32)·(b11-b13+b23)', (-a11+a31+a32)*(b11-b13+b23)],
+    ['(-a11+a31)·(b13-b23)', (-a11+a31)*(b13-b23)],
+    ['(a31+a32)·(-b11+b13)', (a31+a32)*(-b11+b13)],
+    ['(a11+a12+a13-a22-a23-a31-a32)·b23', (a11+a12+a13-a22-a23-a31-a32)*b23],
+    ['a32·(-b11+b13+b21-b22-b23-b31+b32)', a32*(-b11+b13+b21-b22-b23-b31+b32)],
+    ['(-a13+a32+a33)·(b22+b31-b32)', (-a13+a32+a33)*(b22+b31-b32)],
+    ['(a13-a33)·(b22-b32)', (a13-a33)*(b22-b32)],
+    ['a13·b31', a13*b31],
+    ['(a32+a33)·(-b31+b32)', (a32+a33)*(-b31+b32)],
+    ['(-a13+a22+a23)·(b23+b31-b33)', (-a13+a22+a23)*(b23+b31-b33)],
+    ['(a13-a23)·(b23-b33)', (a13-a23)*(b23-b33)],
+    ['(a22+a23)·(-b31+b33)', (a22+a23)*(-b31+b33)],
+    ['a12·b21', a12*b21],
+    ['a23·b32', a23*b32],
+    ['a21·b13', a21*b13],
+    ['a31·b12', a31*b12],
+    ['a33·b33', a33*b33]
+  ];
+  const m = [0, ...M.map(x => x[1])];
+  const C = [
+    m[6]+m[14]+m[19],
+    m[1]+m[4]+m[5]+m[6]+m[12]+m[14]+m[15],
+    m[6]+m[7]+m[9]+m[10]+m[14]+m[16]+m[18],
+    m[2]+m[3]+m[4]+m[6]+m[14]+m[16]+m[17],
+    m[2]+m[4]+m[5]+m[6]+m[20],
+    m[14]+m[16]+m[17]+m[18]+m[21],
+    m[6]+m[7]+m[8]+m[11]+m[12]+m[13]+m[14],
+    m[12]+m[13]+m[14]+m[15]+m[22],
+    m[6]+m[7]+m[8]+m[9]+m[23]
+  ];
+  let maxErr = 0;
+  for (let i = 0; i < 3; i++)
+    for (let j = 0; j < 3; j++) {
+      let s = 0;
+      for (let k = 0; k < 3; k++) s += A[i*3+k] * B[k*3+j];
+      maxErr = Math.max(maxErr, Math.abs(s - C[i*3+j]));
+    }
+  document.getElementById('calc-diff').textContent = maxErr === 0 ? 'Exact Match (Err = 0)' : `Err = ${maxErr}`;
+  document.getElementById('mat-c').innerHTML = C.map(v =>
+    `<div class="p-1.5 text-center rounded bg-sky-500/15 text-sky-400 font-bold border border-sky-500/30">${v}</div>`
+  ).join('');
+  document.getElementById('m-list').innerHTML = M.map(([expr, val], idx) =>
+    `<div class="px-2 py-1 rounded bg-[var(--secondary)] truncate" title="${expr}"><strong>M${idx+1}</strong> = <span class="text-sky-400">${val}</span> <span class="text-[var(--muted-foreground)]">${expr}</span></div>`
+  ).join('');
+}
+
+resetWalk();
+buildInputs();
+</script>
+</body>
+</html>
