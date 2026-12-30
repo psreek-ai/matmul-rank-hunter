@@ -1,8 +1,9 @@
 /matmul_hunter
 /frontier_assault
 /world_record_hunter
+/rectangular_ternary_hunter
 /cse_and_138_hunter
 /bp_multibasin_hunter
+/exact_54_hunter
 *.o
 __pycache__/
-/exact_54_hunter

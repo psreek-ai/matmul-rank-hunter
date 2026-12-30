@@ -52,19 +52,38 @@ Expected clean-room audit output:
 
 ---
 
+## Rectangular Pure-Ternary $\mathbb{Z}_T = \{-1, 0, +1\}$ Frontier (`rectangular_ternary_hunter.cpp`)
+
+Extending beyond square $3 \times 3$, [`rectangular_ternary_hunter.cpp`](rectangular_ternary_hunter.cpp) implements a **2-bit bit-packed direct $\mathbb{Z}_T = \{-1, 0, +1\}$ Adaptive Flip-Graph** (5-cycle exact ternary addition with overflow rejection, exact 2-to-1 merge & 3-to-2 Pan reduction, exact characteristic-0 ternary `Plus` escape, and a 100% blind recursive direct-sum ladder `<2,2,2>:7 → <2,3,2>:11 → <3,3,2>:16 → <3,3,3>:23`, inspired by `arXiv:2603.02398` / `arXiv:2606.02480`). Every scheme in [`rectangular_ternary_results.json`](rectangular_ternary_results.json) uses **only $\{-1, 0, +1\}$ coefficients** (zero fractions, zero $|c| \ge 2$) and passes [`verify_rectangular_ternary.py`](verify_rectangular_ternary.py) (**`7,225/7,225` exact characteristic-0 Brent tensor equations + `2,500/2,500` random noncommutative $M_2(\mathbb{Z})$ block matrix tests**):
+
+| Format $\langle m, n, p \rangle$ | Naive $mnp$ | Best $\mathbb{F}_2$ Rank (Our Engine) | Verified Pure $\mathbb{Z}_T$ Rank | 2026 Published Best $\mathbb{Z}_T$ | $\mathbb{Z}_T$ Support | Exponent $\omega$ | Honest Verdict |
+|:---:|---:|---:|---:|---:|---:|---:|:---|
+| **$\langle 2, 3, 4 \rangle$** | 24 | **20** | **20** | 20 | 169 | **2.8279** | **MATCHED 2026 BEST $\mathbb{Z}_T$** (`576/576` Brent + `500/500` $M_2(\mathbb{Z})$) |
+| **$\langle 2, 4, 4 \rangle$** | 32 | **26** | **28** *(27 via $\mathbb{F}_2$ lift)* | 26 | 168 | 2.8844 | Matched 2026 best `26` over $\mathbb{F}_2$; exact sparse $\mathbb{Z}_T$ verified (`1024/1024` Brent) |
+| **$\langle 3, 3, 4 \rangle$** | 36 | **29** | **30** | 29 *(open `[27, 29]`)* | 236 | **2.8474** | Matched 2026 best `29` over $\mathbb{F}_2$; `-6` mults over pure $\mathbb{Z}_T$ (`1296/1296` Brent) |
+| **$\langle 3, 3, 5 \rangle$** | 45 | **36** | **38** | 36 | 291 | **2.8668** | Matched 2026 best `36` over $\mathbb{F}_2$; `-7` mults over pure $\mathbb{Z}_T$ (`2025/2025` Brent) |
+| **$\langle 3, 4, 4 \rangle$** | 48 | **39** | **40** | 38 *(open `[31, 38]`)* | 315 | **2.8587** | `-8` mults over pure $\mathbb{Z}_T$ (`2304/2304` Brent + `500/500` $M_2(\mathbb{Z})$) |
+
+---
+
 ## Build & Re-Run the C++17 OpenMP Search Engines
 
 ```bash
-make all                 # compiles matmul_hunter, frontier_assault, world_record_hunter
-./frontier_assault 60    # F_2->Z Gaussian lift + GL_3(F_2)/GL_3(Z) support-139 hunter
-./world_record_hunter    # Boyar-Peralta + multi-basin Tabu 55/54-addition hunter
+make all                     # compiles all 4 C++17 OpenMP search engines
+./frontier_assault 60        # F_2->Z Gaussian lift + GL_3(F_2)/GL_3(Z) support-139 hunter
+./world_record_hunter        # Boyar-Peralta + multi-basin Tabu 55/54-addition hunter
+./rectangular_ternary_hunter # Direct 2-bit bit-packed Z_T rectangular FMM ladder
+make verify                  # runs both 3x3 (55-add) and rectangular Z_T Python audits
 ```
 
 ## Repository Layout
 
 - [`champion_55_zero_neg.json`](champion_55_zero_neg.json) — Complete verified 55-addition, 23-multiplication, 0-unary-negation Rank-23 scheme + executable SLP.
 - [`best_support_139.json`](best_support_139.json) — Complete verified Smirnov-class Support-139 pure-ternary Rank-23 scheme.
-- [`verify_55_additions.py`](verify_55_additions.py) — Standalone zero-dependency Python verifier & human-readable circuit printer.
+- [`rectangular_ternary_results.json`](rectangular_ternary_results.json) — Verified pure-ternary $\mathbb{Z}_T = \{-1, 0, +1\}$ schemes for $\langle 2,3,4 \rangle$, $\langle 2,4,4 \rangle$, $\langle 3,3,4 \rangle$, $\langle 3,3,5 \rangle$, and $\langle 3,4,4 \rangle$.
+- [`verify_55_additions.py`](verify_55_additions.py) — Standalone zero-dependency Python verifier for 55-addition $3\times 3$ Rank-23 circuit.
+- [`verify_rectangular_ternary.py`](verify_rectangular_ternary.py) — Standalone zero-dependency Python verifier (`7,225` Brent equations + `2,500` noncommutative $M_2(\mathbb{Z})$ tests).
+- [`rectangular_ternary_hunter.cpp`](rectangular_ternary_hunter.cpp) — 4-core direct 2-bit bit-packed $\mathbb{Z}_T = \{-1, 0, +1\}$ rectangular flip-graph + recursive direct-sum ladder.
 - [`frontier_assault.cpp`](frontier_assault.cpp) — 4-core $\mathbb{F}_2 \to \mathbb{Z}$ Gaussian sign-lifter + $GL_3$ sandwich shear engine.
 - [`world_record_hunter.cpp`](world_record_hunter.cpp) — 4-core stochastic Boyar–Peralta + Transposition + Multi-Basin Tabu hunter.
 - [`matmul_hunter.cpp`](matmul_hunter.cpp) — Blind Proximal ALS Strassen `⟨2,2,2; 7⟩` & Flip-Graph benchmark suite.
